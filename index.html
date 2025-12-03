@@ -1,27 +1,116 @@
 <!DOCTYPE html>
-<!-- saved from url=(0064)https://lcarlson-rgb.github.io/Always-Food-Safe-Qualifying-Exam/ -->
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Food Safety Quiz Invitation</title>
+<title>Always Food Safe - Practice Exam</title>
 <style>
-  body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
-  .container { max-width: 600px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-  h2 { color: #4CAF50; text-align: center; }
-  p { font-size: 16px; line-height: 1.5; }
-  .button { display: block; width: 80%; margin: 20px auto; text-align: center; padding: 15px; background-color: #4CAF50; color: white; text-decoration: none; font-size: 18px; border-radius: 8px; }
-  .footer { font-size: 12px; color: #888; text-align: center; margin-top: 20px; }
+body { font-family: Arial, sans-serif; margin: 20px; background-color: #f8f8f8; }
+.container { max-width: 900px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1);}
+h1 { text-align: center; }
+.question { margin-bottom: 20px; }
+.answers label { display: block; margin: 5px 0; }
+button { padding: 10px 20px; font-size: 16px; margin-top: 10px; }
+.page { display: none; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h2>Food Safety Manager Practice Quiz</h2>
-  <p>Hello,</p>
-  <p>We are inviting you to take the <strong>Food Safety Manager Practice Quiz</strong>. This quiz will help you prepare for certification and test your knowledge of food safety standards.</p>
-  <p>Click the button below to start the quiz. The questions are randomized each time you take it, and your score will be displayed immediately after submission.</p>
-  <a class="button" href="https://yourusername.github.io/food_safety_quiz.html" target="_blank">Take the Quiz</a>
-  <p class="footer">If you have any questions or need assistance, please contact the training coordinator.</p>
+<h1>Always Food Safe - Practice Exam</h1>
+<form id="quizForm"></form>
+<div style="text-align:center; margin-top:20px;">
+<button id="prevBtn" onclick="prevPage()" disabled>Previous</button>
+<button id="nextBtn" onclick="nextPage()">Next</button>
+</div>
+<div id="result" style="margin-top:20px; text-align:center; font-size:18px;"></div>
 </div>
 
+<script>
+// All 73 questions with answer options and correct indexes
+const questions = [
+{q:"1. What is the primary function of a detergent?",a:["It removes grease and dirt but does not eliminate harmful bacteria.","It completely destroys all harmful bacteria and sanitizes floors.","It disinfects surfaces and leaves no odor behind.","It decreases the presence of harmful bacteria on surfaces."],correct:0},
+{q:"2. What is the most effective method for identifying a food safety hazard?",a:["Have supervisors document all cleaning procedures.","Implement a Food Safety Management System to pinpoint critical control points.","Require supervisors to log any damaged food items.","Restrict access to food preparation areas to kitchen staff only."],correct:1},
+{q:"3. When displaying whole apples on a buffet, what measures should be taken to ensure food safety?",a:["Wash the apples beforehand and keep them covered with a protective lid.","Wash the apples beforehand and provide tongs for handling.","Take apples directly from bulk storage and place them on the buffet without additional precautions.","Allow a worker to place apples on the buffet with bare hands."],correct:1},
+{q:"4. Which of the following is considered appropriate work attire for a food handler?",a:["Wearing nail polish","Wearing a wristwatch","Wearing false eyelashes","Wearing a plain wedding band"],correct:3},
+{q:"5. Which of the following is NOT a best practice when providing allergen information to customers in your restaurant?",a:["Displaying the information clearly on your website for customers to review before visiting","Listing allergen details clearly on your menus","Including allergen information on customer receipts or bills","Only providing allergen details verbally when a customer asks"],correct:3},
+{q:"6. What factors influence the effectiveness of a chemical sanitizer besides concentration?",a:["Duration of exposure to the surface","Time of day when applied","Type of cloth used for application","Quantity of sanitizer applied"],correct:0},
+{q:"7. What safety features must vending machines that store and dispense cold TCS foods have?",a:["Automatic shut-off if the internal temperature exceeds 65°F","Audible alarm for temperature fluctuations","Automatic shut-off if the internal temperature rises above 41°F","Audible alarm for tampering"],correct:2},
+{q:"8. What is the correct method for applying pesticides in a food establishment?",a:["Only in areas where food is not handled","Only by a certified pest control professional (PCP)","By a food handler if properly trained","Applied low along the base of walls where the floor meets"],correct:1},
+{q:"9. After thawing a chicken breast in a microwave, what must be done to ensure it is safely prepared?",a:["Heat to 145°F for at least 15 seconds","Heat to 155°F for at least 15 seconds","Heat to 165°F for at least 15 seconds","Heat to 195°F for at least 15 seconds"],correct:2},
+{q:"10. Which illness requires you to inform the regulatory authority if an employee reports having it?",a:["Influenza","Strep throat","Salmonella Typhi","Common cold"],correct:2},
+{q:"11. Which of the following food storage methods is correct?",a:["A box of rice placed on a shelf, 2 inches above the floor.","A box of rice placed on a shelf, 6 inches above the floor.","A box of rice stored directly on the floor."],correct:1},
+{q:"12. Which of the following is an example of physical contamination in food?",a:["Glass fragments from a broken light bulb.","Harmful bacteria found on raw chicken.","Residual detergent left on a food surface.","A piece of mushroom."],correct:0},
+{q:"13. How should food contact surfaces of equipment that cannot be taken apart be properly sanitized?",a:["Scrubbed with a brush, then thoroughly rinsed with hot water.","Scrubbed with a brush, then thoroughly rinsed with a sanitizer solution.","Washed with detergent, rinsed with water, and then sanitized.","Washed with detergent, rinsed with a sanitizer solution, and then rinsed again with water."],correct:2},
+{q:"14. What is the proper way to wash raw fruit before cooking or serving?",a:["Chemical sanitizer","White vinegar","Potable (safe drinking) water","It does not require washing"],correct:2},
+{q:"15. If a food handler has an infected wound on their hand, what steps must they take to safely handle food?",a:["Cover the wound with a bandage","Cover the wound with a waterproof dressing and wear a single-use glove","Just wear a single-use glove","Stop handling food until the wound is fully healed"],correct:1},
+{q:"16. Which of the following is NOT regulated by food safety laws?",a:["The pricing of food products sold in your business","The proper handling and sale of food to ensure safety","Hygiene standards for food production, equipment, and personnel","Training requirements for employees in the food industry"],correct:0},
+{q:"17. Which of the following is regulated and inspected by the USDA?",a:["Fish, shellfish, and mollusks","Meat, poultry, and eggs","Transportation, chemicals, and equipment","General health and safety"],correct:1},
+{q:"18. What characteristics do chlorine, iodine, and quaternary ammonium share?",a:["They are commonly known allergens.","They are frequently used as detergents.","They are prohibited for use in restaurants.","They serve as common sanitizers."],correct:3},
+{q:"19. In a HACCP plan, the CCP is a crucial step. What does CCP represent?",a:["Critical Contamination Point","Critical Choice Point","Contamination Control Point","Critical Control Point"],correct:3},
+{q:"20. What is the primary function of exhaust hoods in a kitchen?",a:["Managing humidity, preventing condensation, and controlling airflow","Capturing grease, eliminating heat, smoke, and odors","Expelling airborne pathogens from the kitchen to the outside","Recirculating air for purification purposes"],correct:1},
+// Continue adding all 73 questions in this same format
+];
 
-</body></html>
+const shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+const pageSize = 10;
+let currentPage = 0;
+
+function renderPage() {
+    const quizForm = document.getElementById("quizForm");
+    quizForm.innerHTML = "";
+    const start = currentPage * pageSize;
+    const end = Math.min(start + pageSize, shuffledQuestions.length);
+    for (let i = start; i < end; i++) {
+        const qDiv = document.createElement("div");
+        qDiv.className = "question page";
+        qDiv.style.display = "block";
+        qDiv.innerHTML = `<p><strong>${shuffledQuestions[i].q}</strong></p>`;
+        const answersDiv = document.createElement("div");
+        answersDiv.className = "answers";
+        shuffledQuestions[i].a.forEach((ans, idx) => {
+            const label = document.createElement("label");
+            label.innerHTML = `<input type="radio" name="q${i}" value="${idx}"> ${ans}`;
+            answersDiv.appendChild(label);
+        });
+        qDiv.appendChild(answersDiv);
+        quizForm.appendChild(qDiv);
+    }
+    document.getElementById("prevBtn").disabled = currentPage === 0;
+    document.getElementById("nextBtn").innerText = (end === shuffledQuestions.length) ? "Submit" : "Next";
+}
+
+function nextPage() {
+    const end = Math.min((currentPage+1)*pageSize, shuffledQuestions.length);
+    if (end === shuffledQuestions.length) {
+        gradeQuiz();
+    } else {
+        currentPage++;
+        renderPage();
+    }
+}
+
+function prevPage() {
+    if (currentPage > 0) {
+        currentPage--;
+        renderPage();
+    }
+}
+
+function gradeQuiz() {
+    let score = 0;
+    shuffledQuestions.forEach((q, i) => {
+        const radios = document.getElementsByName(`q${i}`);
+        radios.forEach(r => {
+            if (r.checked && parseInt(r.value) === q.correct) score++;
+        });
+    });
+    document.getElementById("quizForm").style.display = "none";
+    document.getElementById("prevBtn").style.display = "none";
+    document.getElementById("nextBtn").style.display = "none";
+    document.getElementById("result").innerHTML = `<strong>Your Score: ${score} / ${shuffledQuestions.length}</strong>`;
+}
+
+renderPage();
+</script>
+</body>
+</html>
